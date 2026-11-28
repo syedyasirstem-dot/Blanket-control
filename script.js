@@ -3,6 +3,7 @@ const button = $('#power-button');
 const dialog = $('#settings-dialog');
 const tokenInput = $('#api-token');
 const TOKEN_KEY = 'relay-control-token';
+const API_REFRESH_INTERVAL_MS = 2000;
 let token = sessionStorage.getItem(TOKEN_KEY) || '';
 let actualState = false;
 let isDemo = !token;
@@ -128,10 +129,11 @@ $('#save-token').addEventListener('click', async (event) => {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'That token did not work.');
     sessionStorage.setItem(TOKEN_KEY, token); isDemo = false; render(data); dialog.close();
-    clearInterval(pollTimer); pollTimer = setInterval(refresh, 4000); showToast('Blanket connected.');
+    clearInterval(pollTimer); pollTimer = setInterval(refresh, API_REFRESH_INTERVAL_MS); showToast('Blanket connected.');
   } catch (error) { showToast(error.message || 'Could not connect. Check the token and setup.'); }
 });
 
 render();
 setInterval(updateRuntime, 1000);
-if (token) { isDemo = false; refresh(); pollTimer = setInterval(refresh, 4000); }
+if (token) { isDemo = false; refresh(); pollTimer = setInterval(refresh, API_REFRESH_INTERVAL_MS); }
+
