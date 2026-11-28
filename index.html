@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f6f2" />
+    <meta name="description" content="A simple dashboard for your electric blanket." />
+    <title>Cozy — blanket control</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="#"><span class="brand-icon" id="blanket-logo" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M8 12v27M40 21v18M8 32h32M11 25h27v8H11zM14 25v-3a4 4 0 0 1 8 0v3"/><path d="M16 28c2-3 4 3 6 0s4 3 6 0 4 3 6 0M38 30c6 0 5 7 1 8"/></svg></span><span>cozy<span class="brand-dot">.</span></span></a>
+        <div class="top-right"><span class="connection-dot" id="connection-dot"></span><span id="connection-label">Preview mode</span><button class="settings-button" id="settings-button" type="button" aria-label="Configure connection">⚙</button></div>
+      </header>
+
+      <section class="intro"><p class="eyebrow">BEDROOM · COMFORT</p><h1>Your cosy corner<span class="period">.</span></h1><p class="intro-copy">A little warmth, whenever you need it.</p></section>
+
+      <section class="device-card" aria-labelledby="device-title">
+        <div class="card-top"><div class="device-id"><div class="device-icon" id="blanket-device-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M8 12v27M40 21v18M8 32h32M11 25h27v8H11zM14 25v-3a4 4 0 0 1 8 0v3"/><path d="M16 28c2-3 4 3 6 0s4 3 6 0 4 3 6 0M38 30c6 0 5 7 1 8"/></svg></div><div><p class="eyebrow">YOUR BLANKET</p><h2 id="device-title">Electric blanket</h2></div></div><span class="status-pill" id="device-status"><span class="pill-dot"></span><span id="status-text">Ready</span></span></div>
+        <div class="device-body"><div class="run-panel" id="run-panel" hidden><div class="run-metric"><span class="footer-label">CURRENT RUN TIME</span><strong id="runtime">00:00:00</strong></div><div class="run-metric"><span class="footer-label">AUTO OFF</span><strong id="auto-off">After 1 hour</strong></div></div>
+          <div class="power-visual" id="power-visual"><img id="blanket-image" src="assets/electric-blanket.jfif" alt="Electric blanket" /></div><p class="state-label" id="state-label">Blanket is <strong>off</strong></p><p class="state-detail" id="state-detail">Ready to make your bed a little cosier.</p><button class="power-button" id="power-button" type="button"><span id="power-button-text">Turn on</span><span aria-hidden="true">↗</span></button>
+          <div class="timer-panel"><div class="timer-copy"><strong>Auto-off timer</strong><span>Choose when your blanket turns off.</span></div><div class="timer-controls"><select id="timer-duration" aria-label="Timer duration"><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select><button id="timer-button" class="timer-button" type="button">Set timer</button></div></div>
+          <p class="demo-note" id="demo-note"><span>✳</span> Preview mode — connect your blanket controller to use this dashboard.</p></div>
+        <div class="card-footer"><div><span class="footer-label">TYPE</span><strong>Blanket</strong></div><div><span class="footer-label">LAST UPDATE</span><strong id="last-update">—</strong></div><div><span class="footer-label">CONNECTION</span><strong id="network-label">Offline</strong></div></div>
+      </section>
+
+      <footer class="page-footer"><span>Made for the things you switch on.</span><span>Keep it simple <span class="heart">✳</span></span></footer>
+    </main>
+
+    <dialog id="settings-dialog" class="settings-dialog">
+      <form method="dialog" id="settings-form">
+          <div class="dialog-heading"><div><p class="eyebrow">CONNECTION</p><h2>Connect your blanket</h2></div><button class="close-button" value="cancel" aria-label="Close">×</button></div>
+        <p class="dialog-copy">Enter your dashboard access token to connect to the blanket controller.</p>
+        <label for="api-token">Control token</label><input id="api-token" type="password" autocomplete="off" placeholder="Paste your control token" />
+        <div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button id="save-token" class="save-button" value="default">Connect</button></div>
+        <p class="dialog-hint">Your token is kept in this browser session only.</p>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="script.js"></script>
+  </body>
+</html>

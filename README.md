@@ -27,4 +27,3 @@ The poll endpoint refreshes the online heartbeat and sends timer updates. The da
 GPIO4 is D2 on standard NodeMCU ESP8266 boards. The sketch uses active HIGH and starts the relay OFF. Confirm the board pin labels and relay input behavior before powering it. Test first with a low-voltage load. Relay wiring can expose dangerous mains voltage; do not connect household wiring yourself. Get a knowledgeable adult or qualified electrician to handle mains wiring and enclosure/safety checks.
 
 The dashboard opens in preview mode without credentials. Preview clicks only change the display and do not send real commands. This project has no database migration or build step; Vercel serves the static files and `/api` functions.
-
