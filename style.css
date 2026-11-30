@@ -57,5 +57,6 @@
 .power-visual.is-on img{filter:grayscale(1) sepia(1) saturate(4) hue-rotate(82deg)}
 .run-panel{margin:0 auto 18px}
 .run-panel[hidden]{display:none}
+#power-button[hidden],.timer-panel[hidden]{display:none}
 @media(max-width:600px){.run-panel{margin:0 auto 14px}}
 @media(max-width:600px){.power-visual{width:166px;height:166px}}
