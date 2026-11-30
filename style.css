@@ -58,5 +58,9 @@
 .run-panel{margin:0 auto 18px}
 .run-panel[hidden]{display:none}
 #power-button[hidden],.timer-panel[hidden]{display:none}
+html.device-offline #power-button,html.device-offline .timer-panel,html.device-offline #run-panel{display:none!important}
+html.device-offline #power-visual,html.device-offline #power-visual.is-on{background:radial-gradient(circle,#f4f7f2 0,#f9faf8 62%,#fff 63%)!important}
+html.device-offline #power-visual img{filter:grayscale(1) sepia(1) saturate(0)!important}
+html.device-offline .brand-icon.is-on,html.device-offline .device-icon.is-on{background:#fff!important;color:#53745a!important;border-color:#e6ece5!important}
 @media(max-width:600px){.run-panel{margin:0 auto 14px}}
 @media(max-width:600px){.power-visual{width:166px;height:166px}}
