@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     if (!device.online) return reply(res, 409, { error: 'Your blanket is offline, so it cannot be turned on or timed.' });
     const now = Date.now();
     const timerUntil = now + minutes * 60000;
-    const currentMaxRun = Number(await redis('GET', 'relay:maxRunUntil') || 0);
+    const currentMaxRun = device.maxRunUntil || 0;
     const maxRunUntil = currentMaxRun > now ? currentMaxRun : now + 3600000;
     await Promise.all([
       redis('SET', 'relay:desired', '1'),
