@@ -11,6 +11,7 @@ let online = false;
 let onSince = null;
 let timerUntil = null;
 let lastUpdate = null;
+let lastOnlineAt = null;
 let pollTimer;
 let refreshInFlight = false;
 let pendingState = null;
@@ -26,6 +27,10 @@ function showToast(message) {
 function formatDuration(seconds) {
   const s = Math.max(0, Math.floor(seconds));
   return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((n) => String(n).padStart(2, '0')).join(':');
+}
+
+function formatClock(timestamp) {
+  return timestamp ? new Date(timestamp).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',hour12:true}) : '—';
 }
 
 function updateRuntime() {
@@ -65,6 +70,7 @@ function render(data = {}) {
     if ('timerUntil' in data && !keepOptimisticState) timerUntil = data.timerUntil;
   }
   if ('updatedAt' in data) lastUpdate = data.updatedAt;
+  if ('lastOnlineAt' in data) lastOnlineAt = data.lastOnlineAt;
   $('#power-visual').classList.toggle('is-on', actualState);
   $('#run-panel').hidden = !actualState;
   $('#state-label').innerHTML = !online && !isDemo
@@ -83,10 +89,12 @@ function render(data = {}) {
   $('.status-pill .pill-dot').classList.toggle('connected', online);
   $('#connection-dot').classList.toggle('connected', online);
   $('#connection-label').textContent = online ? 'Blanket online' : (isDemo ? 'Preview mode' : 'Blanket offline');
-  $('#state-detail').textContent = online ? 'Your blanket is ready when you are.' : (isDemo ? 'Connect your blanket controller to use the real switch.' : 'The blanket is not connected. Its last status may be out of date.');
+  $('#state-detail').textContent = online
+    ? 'Your blanket is ready when you are.'
+    : (isDemo ? 'Connect your blanket controller to use the real switch.' : (lastOnlineAt ? `Last online at ${formatClock(lastOnlineAt)}.` : 'The blanket has not connected yet.'));
   $('#demo-note').hidden = !isDemo;
   $('#network-label').textContent = online ? 'Online' : (isDemo ? 'Preview' : 'Offline');
-  $('#last-update').textContent = lastUpdate ? new Date(lastUpdate).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',hour12:true}) : '—';
+  $('#last-update').textContent = formatClock(lastUpdate);
   $('#timer-button').textContent = timerUntil ? 'Update timer' : 'Set timer';
   updateRuntime();
 }
