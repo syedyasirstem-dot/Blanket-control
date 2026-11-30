@@ -51,6 +51,7 @@ function updateRuntime() {
 
 function render(data = {}) {
   if (typeof data.online === 'boolean') online = data.online;
+  document.documentElement.classList.toggle('device-offline', !isDemo && !online);
   let keepOptimisticState = false;
   if (!isDemo && !online) {
     actualState = false;
