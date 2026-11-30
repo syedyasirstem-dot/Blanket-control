@@ -6,8 +6,12 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return reply(res, 405, { error: 'Use GET.' });
   try {
     const device = await readDevice();
-    await redis('SET', 'relay:heartbeat', String(Date.now()));
-    return reply(res, 200, { state: device.desired, version: Number(await redis('GET', 'relay:version') || 0), timerUntil: device.timerUntil, serverNow: Date.now() });
+    const now = Date.now();
+    const [, version] = await Promise.all([
+      redis('SET', 'relay:heartbeat', String(now)),
+      redis('GET', 'relay:version'),
+    ]);
+    return reply(res, 200, { state: device.desired, version: Number(version || 0), timerUntil: device.timerUntil, serverNow: now });
   } catch (error) {
     return reply(res, 503, { error: error.message || 'Could not read command.' });
   }
