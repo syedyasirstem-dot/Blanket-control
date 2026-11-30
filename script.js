@@ -57,6 +57,9 @@ function render(data = {}) {
   $('#power-button').classList.toggle('is-on', actualState);
   $('#power-button').setAttribute('aria-pressed', String(actualState));
   $('#power-button').setAttribute('aria-label', actualState ? 'Turn blanket off' : 'Turn blanket on');
+  const controlsAvailable = isDemo || online;
+  $('#power-button').hidden = !controlsAvailable;
+  $('.timer-panel').hidden = !controlsAvailable;
   $('#status-text').textContent = online ? 'Online' : (isDemo ? 'Preview' : 'Offline');
   $('.status-pill .pill-dot').classList.toggle('connected', online);
   $('#connection-dot').classList.toggle('connected', online);
@@ -86,6 +89,24 @@ async function refresh() {
   catch (error) { online = false; render(); $('#state-detail').textContent = error.message || 'Could not reach blanket controls.'; }
   finally { refreshInFlight = false; }
 }
+
+function startPolling() {
+  if (isDemo) return;
+  clearInterval(pollTimer);
+  refresh();
+  pollTimer = setInterval(refresh, API_REFRESH_INTERVAL_MS);
+}
+
+function stopPolling() {
+  clearInterval(pollTimer);
+  pollTimer = undefined;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopPolling();
+  else startPolling();
+});
+window.addEventListener('online', () => { if (!isDemo) refresh(); });
 
 button.addEventListener('click', async () => {
   if (isDemo) { actualState = !actualState; onSince = actualState ? Date.now() : null; if (!actualState) timerUntil = null; render(); showToast('Preview only — this does not switch your blanket.'); return; }
@@ -132,10 +153,10 @@ $('#save-token').addEventListener('click', async (event) => {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'That token did not work.');
     sessionStorage.setItem(TOKEN_KEY, token); isDemo = false; render(data); dialog.close();
-    clearInterval(pollTimer); pollTimer = setInterval(refresh, API_REFRESH_INTERVAL_MS); showToast('Blanket connected.');
+    startPolling(); showToast('Blanket connected.');
   } catch (error) { showToast(error.message || 'Could not connect. Check the token and setup.'); }
 });
 
 render();
 setInterval(updateRuntime, 1000);
-if (token) { isDemo = false; refresh(); pollTimer = setInterval(refresh, API_REFRESH_INTERVAL_MS); }
+if (token) { isDemo = false; startPolling(); }
