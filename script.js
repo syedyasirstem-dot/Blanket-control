@@ -13,6 +13,8 @@ let timerUntil = null;
 let lastUpdate = null;
 let pollTimer;
 let refreshInFlight = false;
+let pendingState = null;
+let pendingStateAt = 0;
 
 function showToast(message) {
   const toast = $('#toast');
@@ -43,14 +45,31 @@ function updateRuntime() {
 }
 
 function render(data = {}) {
-  if (typeof data.state === 'boolean') actualState = data.state;
   if (typeof data.online === 'boolean') online = data.online;
-  if ('onSince' in data) onSince = data.onSince;
-  if ('timerUntil' in data) timerUntil = data.timerUntil;
+  let keepOptimisticState = false;
+  if (!isDemo && !online) {
+    actualState = false;
+    onSince = null;
+    timerUntil = null;
+    pendingState = null;
+  } else {
+    if (typeof data.state === 'boolean') {
+      keepOptimisticState = pendingState !== null && Date.now() - pendingStateAt < 12000 && data.state !== pendingState;
+      if (keepOptimisticState) actualState = pendingState;
+      else {
+        actualState = data.state;
+        pendingState = null;
+      }
+    }
+    if ('onSince' in data && !keepOptimisticState) onSince = data.onSince;
+    if ('timerUntil' in data && !keepOptimisticState) timerUntil = data.timerUntil;
+  }
   if ('updatedAt' in data) lastUpdate = data.updatedAt;
   $('#power-visual').classList.toggle('is-on', actualState);
   $('#run-panel').hidden = !actualState;
-  $('#state-label').innerHTML = `${online || isDemo ? 'Blanket is' : 'Last reported'} <strong>${actualState ? 'on' : 'off'}</strong>`;
+  $('#state-label').innerHTML = !online && !isDemo
+    ? 'Device offline · showing <strong>off</strong>'
+    : `Blanket is <strong>${actualState ? 'on' : 'off'}</strong>`;
   $('#blanket-logo').classList.toggle('is-on', actualState);
   $('#blanket-device-icon').classList.toggle('is-on', actualState);
   $('#power-button-text').textContent = actualState ? 'Turn off' : 'Turn on';
@@ -67,7 +86,7 @@ function render(data = {}) {
   $('#state-detail').textContent = online ? 'Your blanket is ready when you are.' : (isDemo ? 'Connect your blanket controller to use the real switch.' : 'The blanket is not connected. Its last status may be out of date.');
   $('#demo-note').hidden = !isDemo;
   $('#network-label').textContent = online ? 'Online' : (isDemo ? 'Preview' : 'Offline');
-  $('#last-update').textContent = lastUpdate ? new Date(lastUpdate).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '—';
+  $('#last-update').textContent = lastUpdate ? new Date(lastUpdate).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',hour12:true}) : '—';
   $('#timer-button').textContent = timerUntil ? 'Update timer' : 'Set timer';
   updateRuntime();
 }
@@ -110,13 +129,32 @@ window.addEventListener('online', () => { if (!isDemo) refresh(); });
 
 button.addEventListener('click', async () => {
   if (isDemo) { actualState = !actualState; onSince = actualState ? Date.now() : null; if (!actualState) timerUntil = null; render(); showToast('Preview only — this does not switch your blanket.'); return; }
-  if (!online && !actualState) { showToast('Your blanket is offline, so it cannot be turned on.'); return; }
+  if (!online) return;
+  const previousState = actualState;
+  const previousOnSince = onSince;
+  const previousTimerUntil = timerUntil;
+  const requestedState = !actualState;
+  pendingState = requestedState;
+  pendingStateAt = Date.now();
+  actualState = requestedState;
+  onSince = requestedState ? Date.now() : null;
+  timerUntil = null;
+  render();
   button.disabled = true;
   try {
-    const data = await api('/api/control', { method: 'POST', body: JSON.stringify({ state: !actualState }) });
+    const data = await api('/api/control', { method: 'POST', body: JSON.stringify({ state: requestedState }) });
     showToast(`Turn ${data.state ? 'on' : 'off'} command sent.`);
     await refresh();
-  } catch (error) { showToast(error.message || 'Could not send command.'); }
+  } catch (error) {
+    if (pendingState === requestedState) {
+      pendingState = null;
+      actualState = previousState;
+      onSince = previousOnSince;
+      timerUntil = previousTimerUntil;
+      render();
+    }
+    showToast(error.message || 'Could not send command.');
+  }
   finally { button.disabled = false; }
 });
 
