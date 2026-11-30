@@ -12,6 +12,7 @@ let onSince = null;
 let timerUntil = null;
 let lastUpdate = null;
 let pollTimer;
+let refreshInFlight = false;
 
 function showToast(message) {
   const toast = $('#toast');
@@ -79,9 +80,11 @@ async function api(path, options = {}) {
 }
 
 async function refresh() {
-  if (isDemo) return;
+  if (isDemo || refreshInFlight) return;
+  refreshInFlight = true;
   try { render(await api('/api/state')); }
   catch (error) { online = false; render(); $('#state-detail').textContent = error.message || 'Could not reach blanket controls.'; }
+  finally { refreshInFlight = false; }
 }
 
 button.addEventListener('click', async () => {
@@ -136,4 +139,3 @@ $('#save-token').addEventListener('click', async (event) => {
 render();
 setInterval(updateRuntime, 1000);
 if (token) { isDemo = false; refresh(); pollTimer = setInterval(refresh, API_REFRESH_INTERVAL_MS); }
-
